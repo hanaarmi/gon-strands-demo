@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "canvas-delivery": {
+      "command": "uv",
+      "args": ["run", "python", "canvas_mcp_server.py"],
+      "cwd": "/Users/jungkon/Documents/Code/wbk-strands-demo"
+    }
+  }
+}

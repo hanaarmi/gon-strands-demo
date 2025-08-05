@@ -1,0 +1,53 @@
+데이터베이스 스키마 문서
+
+사용자 테이블:
+CREATE TABLE users (
+    id VARCHAR(50) PRIMARY KEY,
+    username VARCHAR(100) UNIQUE NOT NULL COMMENT '사용자명',
+    email VARCHAR(255) UNIQUE NOT NULL COMMENT '이메일 주소',
+    password_hash VARCHAR(255) NOT NULL COMMENT '비밀번호 해시',
+    role ENUM('user', 'admin', 'moderator') DEFAULT 'user' COMMENT '사용자 역할',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '생성일시',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+    last_login TIMESTAMP NULL COMMENT '마지막 로그인',
+    is_active BOOLEAN DEFAULT TRUE COMMENT '활성 상태'
+);
+
+세션 테이블:
+CREATE TABLE sessions (
+    id VARCHAR(50) PRIMARY KEY,
+    user_id VARCHAR(50) NOT NULL COMMENT '사용자 ID',
+    token_hash VARCHAR(255) NOT NULL COMMENT '토큰 해시',
+    expires_at TIMESTAMP NOT NULL COMMENT '만료일시',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '생성일시',
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+감사로그 테이블:
+CREATE TABLE audit_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(50) COMMENT '사용자 ID',
+    action VARCHAR(100) NOT NULL COMMENT '수행 작업',
+    resource_type VARCHAR(50) COMMENT '리소스 유형',
+    resource_id VARCHAR(50) COMMENT '리소스 ID',
+    details JSON COMMENT '상세 정보',
+    ip_address VARCHAR(45) COMMENT 'IP 주소',
+    user_agent TEXT COMMENT '사용자 에이전트',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '생성일시',
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+인덱스:
+- CREATE INDEX idx_users_email ON users(email); -- 이메일 검색 최적화
+- CREATE INDEX idx_users_username ON users(username); -- 사용자명 검색 최적화
+- CREATE INDEX idx_sessions_user_id ON sessions(user_id); -- 세션 사용자 검색
+- CREATE INDEX idx_sessions_expires_at ON sessions(expires_at); -- 만료 세션 정리
+- CREATE INDEX idx_audit_logs_user_id ON audit_logs(user_id); -- 사용자별 감사로그
+- CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at); -- 시간별 감사로그
+
+데이터베이스 설정:
+- 엔진: MySQL 8.0
+- 문자 세트: utf8mb4
+- 콜레이션: utf8mb4_unicode_ci
+- 커넥션 풀: 20개 연결
+- 쿼리 타임아웃: 30초
